@@ -520,7 +520,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapGenerator
   drawMode: 2
-  levelOfDetail: 0
+  editorPreviewLOD: 0
   noiseScale: 16.7
   mapHeightMultiplier: 9
   meshHeightCurve:
@@ -614,7 +614,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39a3d02efb4a04d5c8663a2d1c309a08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EndlessTerrain
+  detailLevels:
+  - lod: 0
+    visibleDstThreshold: 200
+  - lod: 1
+    visibleDstThreshold: 400
+  - lod: 2
+    visibleDstThreshold: 600
   viewer: {fileID: 1124908724}
+  mapMaterial: {fileID: 2100000, guid: 9a9ad2791313a41c0bc3f25bea59c596, type: 2}
 --- !u!1 &1124908720
 GameObject:
   m_ObjectHideFlags: 0
