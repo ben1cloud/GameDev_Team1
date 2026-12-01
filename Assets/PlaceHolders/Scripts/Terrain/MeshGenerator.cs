@@ -2,8 +2,9 @@ using UnityEngine;
 
 public static class MeshGenerator
 {
-    public static MeshData GenerateTerrainMesh(float[,] heightMap, float mapHeightMultiplier, AnimationCurve meshHeightCurve, int levelOfDetail)
+    public static MeshData GenerateTerrainMesh(float[,] heightMap, float mapHeightMultiplier, AnimationCurve _meshHeightCurve, int levelOfDetail)
     {
+        AnimationCurve meshHeightCurve = new(_meshHeightCurve.keys);
         var width = heightMap.GetLength(0);
         var height = heightMap.GetLength(1);
         float topLeftX = (width - 1) / -2f;
