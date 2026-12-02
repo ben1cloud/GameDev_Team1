@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 public class MapGenerator : MonoBehaviour
 {
-    public enum DrawMode { NoiseMap, ColourMap, Mesh };
+    public enum DrawMode { NoiseMap, ColourMap, Mesh, FallOffMap};
     public DrawMode drawMode;
 
     public Noise.NormalizeMode normalizeMode;
@@ -28,11 +28,20 @@ public class MapGenerator : MonoBehaviour
     [SerializeField] private Vector2 offset;
     public bool autoUpdate;
 
+    public bool useFallOff;
+
     [Header("Terrain Settings")]
     [SerializeField] private TerrainType[] regions;
 
+    float [,] fallOffMap;
+
     Queue<MapThreadInfo<MapData>> mapDataThreadInfoQueue = new();
     Queue<MapThreadInfo<MeshData>> meshDataThreadInfoQueue = new();
+
+    void Awake()
+    {
+        fallOffMap = FallOffGenerator.GenerateFallOffMap(mapChunkSize);
+    }
 
     public void DrawMapInEditor()
     {
@@ -47,6 +56,8 @@ public class MapGenerator : MonoBehaviour
                 MeshGenerator.GenerateTerrainMesh(mapData.heightMap, mapHeightMultiplier, meshHeightCurve, editorPreviewLOD),
                 TextureGenerator.TextureFromColourMap(mapData.colourMap, mapChunkSize, mapChunkSize)
             );
+        else if (drawMode == DrawMode.FallOffMap)
+            display.DrawTexture(TextureGenerator.TextureFromHeightMap(fallOffMap));
     }
 
     public void RequestMapData(Vector2 center, Action<MapData> callback)
@@ -115,6 +126,7 @@ public class MapGenerator : MonoBehaviour
         {
             for (int x = 0; x < mapChunkSize; x++)
             {
+                if (useFallOff) noiseMap[x, y] = Mathf.Clamp01(noiseMap[x, y] - fallOffMap[x, y]);
                 float currentHeight = noiseMap[x, y];
 
                 for (int i = 0; i < regions.Length; i++)
@@ -132,6 +144,7 @@ public class MapGenerator : MonoBehaviour
     {
         if (lacunarity < 1) lacunarity = 1;
         if (octaves < 0) octaves = 0;
+        fallOffMap = FallOffGenerator.GenerateFallOffMap(mapChunkSize);
     }
 
     struct MapThreadInfo<T>
