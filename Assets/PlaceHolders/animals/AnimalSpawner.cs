@@ -42,6 +42,7 @@ public class AnimalSpawner : MonoBehaviour
         var randomIndex = Random.Range(0, resourcePrefabs.Length);
         var rotation = Quaternion.Euler(new Vector3(0, Random.Range(0, 360), 0));
         var spawnPos = TileData.GridPosToWorldPos(cell.Position);
+        spawnPos.y += tile.Height;
         Instantiate(resourcePrefabs[randomIndex], spawnPos, rotation, transform);
     }
 
