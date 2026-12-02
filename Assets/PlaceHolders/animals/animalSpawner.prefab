@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5203139086654060716}
   - component: {fileID: 8771485543691717577}
   m_Layer: 0
-  m_Name: animalSpawner
+  m_Name: AnimalSpawner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
