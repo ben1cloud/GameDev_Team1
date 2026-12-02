@@ -53,9 +53,9 @@ public class TileData
         _prefab = Resources.Load<GameObject>(PrefabFolder + type);
     }
 
-    public void Instantiate(Vector3 pos)
+    public void Instantiate(Vector3 pos, Transform parent)
     {
-        Object.Instantiate(_prefab, GridPosToWorldPos(pos), _prefab.transform.rotation);
+        Object.Instantiate(_prefab, GridPosToWorldPos(pos), _prefab.transform.rotation, parent);
     }
 
     public static Vector3 GridPosToWorldPos(Vector3 pos)

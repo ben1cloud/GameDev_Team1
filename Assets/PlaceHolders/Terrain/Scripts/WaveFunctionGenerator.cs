@@ -7,7 +7,7 @@ public class WaveFunctionGenerator : MonoBehaviour
     
     private void Awake()
     {
-        AlgorithmRunner = new WaveFunctionCollapse(dimensions);
+        AlgorithmRunner = new WaveFunctionCollapse(dimensions, transform);
         AlgorithmRunner.Generate();
     }
 }

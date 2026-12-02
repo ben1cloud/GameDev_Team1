@@ -9,10 +9,12 @@
         
         private readonly Vector3Int _dimensions;
         private readonly HashSet<CellData> _candidates = new();
+        private readonly Transform _parent;
 
-        public WaveFunctionCollapse(Vector3Int dimensions)
+        public WaveFunctionCollapse(Vector3Int dimensions, Transform parent)
         {
             _dimensions = dimensions;
+            _parent = parent;
             Cells = new CellData[dimensions.x, dimensions.y, dimensions.z];
             
             InitializeGrid();
@@ -68,7 +70,7 @@
             cell.CollapsedTile = selectedTile;
             cell.TileOptions = new[] { selectedTile };
             _candidates.Remove(cell);
-            TileDefinitions.Get(selectedTile).Instantiate(cell.Position);
+            TileDefinitions.Get(selectedTile).Instantiate(cell.Position, _parent);
         }
         
         private void UpdateNeighbours(CellData cell)
