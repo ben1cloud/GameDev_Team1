@@ -807,6 +807,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 86566020}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1187232171 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8750826946531571487, guid: c0daf389a45944d0c8f7f559b6e9bf23, type: 3}
+  m_PrefabInstance: {fileID: 32361478}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e670e1ca0091e4bdab734c879477fb5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaveFunctionGenerator
 --- !u!1 &1600803647
 GameObject:
   m_ObjectHideFlags: 0
@@ -1084,19 +1095,19 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3317153529066003538, guid: dd7f328118c87cf12b7a37f95c903c19, type: 3}
       propertyPath: m_Name
-      value: animalSpawner
+      value: AnimalSpawner
       objectReference: {fileID: 0}
     - target: {fileID: 5203139086654060716, guid: dd7f328118c87cf12b7a37f95c903c19, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 15.02685
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5203139086654060716, guid: dd7f328118c87cf12b7a37f95c903c19, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 8.32499
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5203139086654060716, guid: dd7f328118c87cf12b7a37f95c903c19, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.98196
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5203139086654060716, guid: dd7f328118c87cf12b7a37f95c903c19, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1127,8 +1138,28 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8771485543691717577, guid: dd7f328118c87cf12b7a37f95c903c19, type: 3}
+      propertyPath: generator
+      value: 
+      objectReference: {fileID: 1187232171}
+    - target: {fileID: 8771485543691717577, guid: dd7f328118c87cf12b7a37f95c903c19, type: 3}
       propertyPath: gridRange
       value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771485543691717577, guid: dd7f328118c87cf12b7a37f95c903c19, type: 3}
+      propertyPath: resourcePrefabs.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8771485543691717577, guid: dd7f328118c87cf12b7a37f95c903c19, type: 3}
+      propertyPath: 'resourcePrefabs.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2391045044651107819, guid: 08552c55ad405d9d4bd7868d59667e3d, type: 3}
+    - target: {fileID: 8771485543691717577, guid: dd7f328118c87cf12b7a37f95c903c19, type: 3}
+      propertyPath: 'resourcePrefabs.Array.data[1]'
+      value: 
+      objectReference: {fileID: 4869576468174161487, guid: e920061ebd76b234f86a91c80e3571db, type: 3}
+    - target: {fileID: 8771485543691717577, guid: dd7f328118c87cf12b7a37f95c903c19, type: 3}
+      propertyPath: 'resourcePrefabs.Array.data[2]'
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
  
 public class AnimalSpawner : MonoBehaviour
 {
@@ -10,7 +11,7 @@ public class AnimalSpawner : MonoBehaviour
     
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.R))
+        if (Keyboard.current.rKey.wasPressedThisFrame)
         {
             DeleteResources();
             SpawnResources();
@@ -29,22 +30,21 @@ public class AnimalSpawner : MonoBehaviour
     void SpawnResource(Vector3Int gridPos)
     {
         var wfc = generator.AlgorithmRunner;
-        
+
         var cell = wfc.Cells[gridPos.x, gridPos.y, gridPos.z];
         if (cell.CollapsedTile == null) return;
-        
+
         var tileType = cell.CollapsedTile.Value;
         var tile = TileDefinitions.Get(tileType);
-        
-        if (tile.SpawnChance > Random.Range(0f, 1f)) return;
-        
+
+        if (Random.value >= tile.SpawnChance) return;
+
         var randomIndex = Random.Range(0, resourcePrefabs.Length);
         var rotation = Quaternion.Euler(new Vector3(0, Random.Range(0, 360), 0));
         var spawnPos = TileData.GridPosToWorldPos(cell.Position);
         Instantiate(resourcePrefabs[randomIndex], spawnPos, rotation, transform);
-
     }
- 
+
     void DeleteResources()
     {
         foreach (Transform child in transform)
