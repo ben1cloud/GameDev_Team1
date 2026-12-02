@@ -1,6 +1,6 @@
 using UnityEngine;
  
-public class ResourceGenerator : MonoBehaviour
+public class AnimalSpawner : MonoBehaviour
 {
     [Header("Spawn settings")]
     public GameObject[] resourcePrefabs;
@@ -15,6 +15,9 @@ public class ResourceGenerator : MonoBehaviour
     [Header("Raycast setup")]
     public float heightOfCheck = 10f, raycastDistance = 30f;
     public LayerMask layerMask;
+ 
+    [Header("Terrain")]
+    [SerializeField] private WaveFunctionGenerator generator;
  
     private void Start()
     {

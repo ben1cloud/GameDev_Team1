@@ -3,11 +3,11 @@ using UnityEngine;
 public class WaveFunctionGenerator : MonoBehaviour
 {
     public Vector3Int dimensions;
-    private WaveFunctionCollapse _collapse;
+    public WaveFunctionCollapse Collapse { get; private set; }
     
     private void Awake()
     {
-        _collapse = new WaveFunctionCollapse(dimensions);
-        _collapse.Generate();
+        Collapse = new WaveFunctionCollapse(dimensions);
+        Collapse.Generate();
     }
 }
