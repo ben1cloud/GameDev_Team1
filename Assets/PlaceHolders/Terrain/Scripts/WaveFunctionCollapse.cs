@@ -19,15 +19,13 @@
             InitializeGrid();
         }
         
-        public IEnumerator Generate()
+        public void Generate()
         {
             for (var i = 0; i < Cells.Length; i++)
             {
-                var cell = GetNextCell();
+                var cell = PickNextCell();
                 CollapseCell(cell);
-                UpdateOptions();
-
-                yield return new WaitForSeconds(0.01f);
+                UpdateNeighbours(cell);
             }
         }
 
@@ -47,11 +45,11 @@
             _candidates.Add(cell);
         }
 
-        private CellData GetNextCell()
+        private CellData PickNextCell()
         {
             var newCandidates = new List<CellData>(_candidates);
             
-            // keep only the cells with the lowest length
+            // keep only the cells with the least options
             newCandidates.Sort((a,b) => a.TileOptions.Length - b.TileOptions.Length);
             newCandidates.RemoveAll(c => c.TileOptions.Length != newCandidates[0].TileOptions.Length);
             
@@ -59,7 +57,6 @@
             var randIndex = UnityEngine.Random.Range(0, newCandidates.Count);
             return newCandidates[randIndex];
         }
-
         private void CollapseCell(CellData cell)
         {
             var selectedTile = TileDefinitions.Backup;
@@ -70,73 +67,80 @@
             }
             
             cell.CollapsedTile = selectedTile;
+            cell.TileOptions = new[] { selectedTile };
             _candidates.Remove(cell);
             TileDefinitions.Get(selectedTile).Instantiate(cell.Position);
         }
-
-        private void UpdateOptions()
+        
+        private void UpdateNeighbours(CellData cell)
         {
-            for (var x = 0; x < _dimensions.x; x++)
-            for (var y = 0; y < _dimensions.y; y++)
-            for (var z = 0; z < _dimensions.z; z++)
-                UpdateOptionsCell(Cells[x,y,z]);
-        }
-        private void UpdateOptionsCell(CellData cell)
-        {
-            if (cell.CollapsedTile is not null) return;
-
             var x = cell.Position.x;
             var y = cell.Position.y;
             var z = cell.Position.z;
-
-            var newOptions = new HashSet<TileType>(cell.TileOptions);
+            
             if (x > 0)
             {
-                var rightCell = Cells[x-1, y, z];
-                NarrowOptions(newOptions, rightCell, tile => tile.ValidLeftNeighbours);
+                var leftCell = Cells[x-1, y, z];
+                var allowedTiles = GetAllowedTiles(cell, tile => tile.ValidLeftNeighbours);
+                var changed = NarrowOptions(leftCell, allowedTiles);
+                if (changed) UpdateNeighbours(leftCell);
             }
             if (x < _dimensions.x - 1)
             {
-                var leftCell = Cells[x+1, y, z];
-                NarrowOptions(newOptions, leftCell, tile => tile.ValidRightNeighbours);
+                var rightCell = Cells[x+1, y, z];
+                var allowedTiles = GetAllowedTiles(cell, tile => tile.ValidRightNeighbours);
+                var changed = NarrowOptions(rightCell, allowedTiles);
+                if (changed) UpdateNeighbours(rightCell);
             }
             if (y > 0)
             {
                 var belowCell = Cells[x, y-1, z];
-                NarrowOptions(newOptions, belowCell, tile => tile.ValidAboveNeighbours);
+                var allowedTiles = GetAllowedTiles(cell, tile => tile.ValidBelowNeighbours);
+                var changed = NarrowOptions(belowCell, allowedTiles);
+                if (changed) UpdateNeighbours(belowCell);
             }
             if (y < _dimensions.y - 1)
             {
                 var aboveCell = Cells[x, y+1, z];
-                NarrowOptions(newOptions, aboveCell, tile => tile.ValidBelowNeighbours);
+                var allowedTiles = GetAllowedTiles(cell, tile => tile.ValidAboveNeighbours);
+                var changed = NarrowOptions(aboveCell, allowedTiles);
+                if (changed) UpdateNeighbours(aboveCell);
             }
             if (z > 0)
             {
-                var upCell = Cells[x, y, z-1];
-                NarrowOptions(newOptions, upCell, tile => tile.ValidDownNeighbours);
+                var downCell = Cells[x, y, z-1];
+                var allowedTiles = GetAllowedTiles(cell, tile => tile.ValidDownNeighbours);
+                var changed = NarrowOptions(downCell, allowedTiles);
+                if (changed) UpdateNeighbours(downCell);
             }
             if (z < _dimensions.z - 1)
             {
-                var downCell = Cells[x, y, z+1];
-                NarrowOptions(newOptions, downCell, tile => tile.ValidUpNeighbours);
+                var upCell = Cells[x, y, z+1];
+                var allowedTiles = GetAllowedTiles(cell, tile => tile.ValidUpNeighbours);
+                var changed = NarrowOptions(upCell, allowedTiles);
+                if (changed) UpdateNeighbours(upCell);
             }
-
-            cell.TileOptions = newOptions.ToArray();
         }
 
-        private static void NarrowOptions(
-            HashSet<TileType> newOptions, CellData neighbour, Func<TileData, TileType[]> getAllowedTiles)
+        private static HashSet<TileType> GetAllowedTiles(CellData cell, Func<TileData, TileType[]> getValid)
         {
-            var neighbourOptions = neighbour.CollapsedTile is not null
-                ? new[] { (TileType)neighbour.CollapsedTile }
-                : neighbour.TileOptions;
+            var allowed = new HashSet<TileType>();
+            
+            foreach (var option in cell.TileOptions)
+                allowed.UnionWith(getValid(TileDefinitions.Get(option)));
+            
+            return allowed;
+        }
 
-            var allowedTiles = new HashSet<TileType>();
-            foreach (var option in neighbourOptions)
-            {
-                var tileData = TileDefinitions.Get(option);
-                allowedTiles.UnionWith(getAllowedTiles(tileData));
-            }
-            newOptions.IntersectWith(allowedTiles);
+        // returns true if the options changed
+        private static bool NarrowOptions(CellData cell, HashSet<TileType> allowedTiles)
+        {
+            if (cell.CollapsedTile is not null) return false; // already collapsed
+            
+            var newOptions = cell.TileOptions.Where(allowedTiles.Contains).ToArray();
+            if (newOptions.Length == cell.TileOptions.Length) return false;
+            cell.TileOptions = newOptions;
+            
+            return true;
         }
     }

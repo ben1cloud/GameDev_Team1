@@ -8,6 +8,6 @@ public class WaveFunctionGenerator : MonoBehaviour
     private void Awake()
     {
         _collapse = new WaveFunctionCollapse(dimensions);
-        StartCoroutine(_collapse.Generate());
+        _collapse.Generate();
     }
 }

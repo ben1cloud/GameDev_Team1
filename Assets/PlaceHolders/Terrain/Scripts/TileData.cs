@@ -61,20 +61,20 @@ public static class TileDefinitions
     public static readonly TileData[] All =
     {
         new(GrassA,
-            left:  new[] { GrassB, PathBendBL, PathBendTL, PathVertical },
-            right: new[] { GrassB, PathBendBR, PathBendTR, PathVertical },
+            left:  new[] { GrassA, GrassB, PathBendBL, PathBendTL, PathVertical },
+            right: new[] { GrassA, GrassB, PathBendBR, PathBendTR, PathVertical },
             above: new TileType[] { },
             below: new TileType[] { },
-            up:    new[] { GrassB, PathBendTL, PathBendTR, PathHorizontal },
-            down:  new[] { GrassB, PathBendBL, PathBendBR, PathHorizontal }),
+            up:    new[] { GrassA, GrassB, PathBendTL, PathBendTR, PathHorizontal },
+            down:  new[] { GrassA, GrassB, PathBendBL, PathBendBR, PathHorizontal }),
         
         new(GrassB,
-            left:  new[] { GrassA, PathBendBL, PathBendTL, PathVertical },
-            right: new[] { GrassA, PathBendBR, PathBendTR, PathVertical },
+            left:  new[] { GrassA, GrassB, PathBendBL, PathBendTL, PathVertical },
+            right: new[] { GrassA, GrassB, PathBendBR, PathBendTR, PathVertical },
             above: new TileType[] { },
             below: new TileType[] { },
-            up:    new[] { GrassA, PathBendTL, PathBendTR, PathHorizontal },
-            down:  new[] { GrassA, PathBendBL, PathBendBR, PathHorizontal }),
+            up:    new[] { GrassA, GrassB, PathBendTL, PathBendTR, PathHorizontal },
+            down:  new[] { GrassA, GrassB, PathBendBL, PathBendBR, PathHorizontal }),
         
         new(PathBendBL,
             left:  new[] { PathBendBR, PathBendTR, PathHorizontal },
@@ -109,20 +109,20 @@ public static class TileDefinitions
             down:  new[] { GrassA, GrassB, PathBendBL, PathBendBR, PathHorizontal }),
         
         new(PathHorizontal,
-            left:  new[] { PathBendBR, PathBendTR },
-            right: new[] { PathBendBL, PathBendTL },
+            left:  new[] { PathBendBR, PathBendTR, PathHorizontal },
+            right: new[] { PathBendBL, PathBendTL, PathHorizontal },
             above: new TileType[] { },
             below: new TileType[] { },
-            up:    new[] { GrassA, GrassB, PathBendTL, PathBendTR },
-            down:  new[] { GrassA, GrassB, PathBendBL, PathBendBR }),
+            up:    new[] { GrassA, GrassB, PathBendTL, PathBendTR, PathHorizontal },
+            down:  new[] { GrassA, GrassB, PathBendBL, PathBendBR, PathHorizontal }),
         
         new(PathVertical,
-            left:  new[] { GrassA, GrassB, PathBendBL, PathBendTL },
-            right: new[] { GrassA, GrassB, PathBendBR, PathBendTR },
+            left:  new[] { GrassA, GrassB, PathBendBL, PathBendTL, PathVertical },
+            right: new[] { GrassA, GrassB, PathBendBR, PathBendTR, PathVertical },
             above: new TileType[] { },
             below: new TileType[] { },
-            up:    new[] { PathBendBL, PathBendBR },
-            down:  new[] { PathBendTL, PathBendTR }),
+            up:    new[] { PathBendBL, PathBendBR, PathVertical },
+            down:  new[] { PathBendTL, PathBendTR, PathVertical }),
     };
 
     public static readonly TileType[] AllTypes = (TileType[])System.Enum.GetValues(typeof(TileType));
