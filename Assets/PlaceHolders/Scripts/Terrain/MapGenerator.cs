@@ -8,6 +8,8 @@ public class MapGenerator : MonoBehaviour
     public enum DrawMode { NoiseMap, ColourMap, Mesh };
     public DrawMode drawMode;
 
+    public Noise.NormalizeMode normalizeMode;
+
     [Header("Map Settings")]
     public const int mapChunkSize = 241;
     [Range(0,6)]
@@ -106,7 +108,7 @@ public class MapGenerator : MonoBehaviour
 
     private MapData GenerateMapData(Vector2 center)
     {
-        float[,] noiseMap = Noise.GenerateNoiseMap(mapChunkSize, mapChunkSize, seed, noiseScale, octaves, persistence, lacunarity, center + offset);
+        float[,] noiseMap = Noise.GenerateNoiseMap(mapChunkSize, mapChunkSize, seed, noiseScale, octaves, persistence, lacunarity, center + offset, normalizeMode);
 
         Color[] colourMap = new Color[mapChunkSize * mapChunkSize];
         for (int y = 0; y < mapChunkSize; y++) 
@@ -117,11 +119,8 @@ public class MapGenerator : MonoBehaviour
 
                 for (int i = 0; i < regions.Length; i++)
                 {
-                    if (currentHeight <= regions[i].maxHeight)
-                    {
-                        colourMap[y * mapChunkSize + x] = regions[i].colour;
-                        break;
-                    }
+                    if (currentHeight >= regions[i].height) colourMap[y * mapChunkSize + x] = regions[i].colour;
+                    else break;
                 }
             }
         }
@@ -152,7 +151,7 @@ public class MapGenerator : MonoBehaviour
 public struct TerrainType
 {
     public string label;
-    public float maxHeight;
+    public float height;
     public Color colour;
 }
 

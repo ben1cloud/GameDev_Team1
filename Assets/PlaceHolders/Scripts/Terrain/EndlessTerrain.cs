@@ -23,7 +23,7 @@ public class EndlessTerrain : MonoBehaviour
     public Material mapMaterial;
 
     Dictionary<Vector2, TerrainChunk> terrainChunkDictionatry = new();
-    List<TerrainChunk> terrainChunksVisibleLastUpdate = new();
+    static List<TerrainChunk> terrainChunksVisibleLastUpdate = new();
 
     private void Start()
     {
@@ -64,13 +64,10 @@ public class EndlessTerrain : MonoBehaviour
             {
                 var viewedChunkCoord = new Vector2(currentChunkCoordX + xOffset, currentChunkCoordY + yOffset);
 
-                if (terrainChunkDictionatry.ContainsKey(viewedChunkCoord))
-                {
-                    var currentViewedChunk = terrainChunkDictionatry[viewedChunkCoord];
-                    currentViewedChunk.UpdateTerrainChunk();
-                    if (currentViewedChunk.IsVisible()) terrainChunksVisibleLastUpdate.Add(currentViewedChunk);
-                } 
-                else terrainChunkDictionatry.Add(viewedChunkCoord, new TerrainChunk(viewedChunkCoord, chunkSize, detailLevels, transform, mapMaterial));
+                if (terrainChunkDictionatry.ContainsKey(viewedChunkCoord)) 
+                    terrainChunkDictionatry[viewedChunkCoord].UpdateTerrainChunk();
+                else 
+                    terrainChunkDictionatry.Add(viewedChunkCoord, new TerrainChunk(viewedChunkCoord, chunkSize, detailLevels, transform, mapMaterial));
             }
     }
 
@@ -164,6 +161,8 @@ public class EndlessTerrain : MonoBehaviour
                         lodMesh.RequestMesh(mapData);
                     }
                 }
+
+                terrainChunksVisibleLastUpdate.Add(this);
             }
 
             SetVisible(visible);
