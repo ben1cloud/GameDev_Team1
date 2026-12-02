@@ -21,6 +21,7 @@ public class TileData
     private const float Size = 4f;
 
     public readonly TileType Type;
+    public readonly float Height;
     
     public readonly TileType[] ValidLeftNeighbours;
     public readonly TileType[] ValidRightNeighbours;
@@ -32,12 +33,13 @@ public class TileData
     private readonly GameObject _prefab;
 
     public TileData(
-        TileType type,
+        TileType type, float height,
         TileType[] left, TileType[] right,
         TileType[] above, TileType[] below,
         TileType[] up, TileType[] down)
     {
         Type = type;
+        Height = height;
         
         ValidLeftNeighbours = left;
         ValidRightNeighbours = right;
@@ -60,7 +62,7 @@ public static class TileDefinitions
 {
     public static readonly TileData[] All =
     {
-        new(GrassA,
+        new(GrassA, 2f,
             left:  new[] { GrassA, GrassB, PathBendBL, PathBendTL, PathVertical },
             right: new[] { GrassA, GrassB, PathBendBR, PathBendTR, PathVertical },
             above: new TileType[] { },
@@ -68,7 +70,7 @@ public static class TileDefinitions
             up:    new[] { GrassA, GrassB, PathBendTL, PathBendTR, PathHorizontal },
             down:  new[] { GrassA, GrassB, PathBendBL, PathBendBR, PathHorizontal }),
         
-        new(GrassB,
+        new(GrassB, 2f,
             left:  new[] { GrassA, GrassB, PathBendBL, PathBendTL, PathVertical },
             right: new[] { GrassA, GrassB, PathBendBR, PathBendTR, PathVertical },
             above: new TileType[] { },
@@ -76,7 +78,7 @@ public static class TileDefinitions
             up:    new[] { GrassA, GrassB, PathBendTL, PathBendTR, PathHorizontal },
             down:  new[] { GrassA, GrassB, PathBendBL, PathBendBR, PathHorizontal }),
         
-        new(PathBendBL,
+        new(PathBendBL, 2f,
             left:  new[] { PathBendBR, PathBendTR, PathHorizontal },
             right: new[] { GrassA, GrassB, PathBendBR, PathBendTR, PathVertical },
             above: new TileType[] { },
@@ -84,7 +86,7 @@ public static class TileDefinitions
             up:    new[] { GrassA, GrassB, PathBendTL, PathBendTR, PathHorizontal },
             down:  new[] { PathBendTL, PathBendTR, PathVertical }),
         
-        new(PathBendBR,
+        new(PathBendBR, 2f,
             left:  new[] { GrassA, GrassB, PathBendBL, PathBendTL, PathVertical },
             right: new[] { PathBendBL, PathBendTL, PathHorizontal },
             above: new TileType[] { },
@@ -92,7 +94,7 @@ public static class TileDefinitions
             up:    new[] { GrassA, GrassB, PathBendTL, PathBendTR, PathHorizontal },
             down:  new[] { PathBendTL, PathBendTR, PathVertical }),
         
-        new(PathBendTL,
+        new(PathBendTL, 2f,
             left:  new[] { PathBendBR, PathBendTR, PathHorizontal },
             right: new[] { GrassA, GrassB, PathBendBR, PathBendTR, PathVertical },
             above: new TileType[] { },
@@ -100,7 +102,7 @@ public static class TileDefinitions
             up:    new[] { PathBendBL, PathBendBR, PathVertical },
             down:  new[] { GrassA, GrassB, PathBendBL, PathBendBR, PathHorizontal }),
         
-        new(PathBendTR,
+        new(PathBendTR, 2f,
             left:  new[] { GrassA, GrassB, PathBendBL, PathBendTL, PathVertical },
             right: new[] { PathBendBL, PathBendTL, PathHorizontal },
             above: new TileType[] { },
@@ -108,7 +110,7 @@ public static class TileDefinitions
             up:    new[] { PathBendBL, PathBendBR, PathVertical },
             down:  new[] { GrassA, GrassB, PathBendBL, PathBendBR, PathHorizontal }),
         
-        new(PathHorizontal,
+        new(PathHorizontal, 2f,
             left:  new[] { PathBendBR, PathBendTR, PathHorizontal },
             right: new[] { PathBendBL, PathBendTL, PathHorizontal },
             above: new TileType[] { },
@@ -116,7 +118,7 @@ public static class TileDefinitions
             up:    new[] { GrassA, GrassB, PathBendTL, PathBendTR, PathHorizontal },
             down:  new[] { GrassA, GrassB, PathBendBL, PathBendBR, PathHorizontal }),
         
-        new(PathVertical,
+        new(PathVertical, 2f,
             left:  new[] { GrassA, GrassB, PathBendBL, PathBendTL, PathVertical },
             right: new[] { GrassA, GrassB, PathBendBR, PathBendTR, PathVertical },
             above: new TileType[] { },
