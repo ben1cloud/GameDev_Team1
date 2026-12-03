@@ -30,6 +30,13 @@ public class MapGenerator : MonoBehaviour
 
     public bool useFallOff;
 
+    [Header("Flat Center Area Settings")]
+    public bool useFlatCenter = true;
+    public Vector2 flatCenter = Vector2.zero;
+    public float innerRadius = 30f;
+    public float outerRadius = 60f;
+    [Range(0, 1)] public float flatHeight = 0.3f;
+
     [Header("Terrain Settings")]
     [SerializeField] private TerrainType[] regions;
 
@@ -45,7 +52,7 @@ public class MapGenerator : MonoBehaviour
 
     public void DrawMapInEditor()
     {
-        MapData mapData = GenerateMapData(Vector2.zero);
+        MapData mapData = GenerateMapData(Vector2.zero, this.transform.position == Vector3.zero);
         MapDisplay display = FindAnyObjectByType<MapDisplay>();
         if (drawMode == DrawMode.NoiseMap) 
             display.DrawTexture(TextureGenerator.TextureFromHeightMap(mapData.heightMap));
@@ -60,19 +67,19 @@ public class MapGenerator : MonoBehaviour
             display.DrawTexture(TextureGenerator.TextureFromHeightMap(fallOffMap));
     }
 
-    public void RequestMapData(Vector2 center, Action<MapData> callback)
+    public void RequestMapData(Vector2 center, bool isCentreChunk, Action<MapData> callback)
     {
         ThreadStart threadStart = delegate
         {
-            MapDataThread(center, callback);
+            MapDataThread(center, isCentreChunk, callback);
         };
 
         new Thread(threadStart).Start();
     }
 
-    void MapDataThread(Vector2 center, Action<MapData> callback)
+    void MapDataThread(Vector2 center, bool isCentreChunk, Action<MapData> callback)
     {
-        MapData mapData = GenerateMapData(center);
+        MapData mapData = GenerateMapData(center, isCentreChunk);
         lock(mapDataThreadInfoQueue) {
             mapDataThreadInfoQueue.Enqueue(new MapThreadInfo<MapData>(callback, mapData));
         }
@@ -117,9 +124,11 @@ public class MapGenerator : MonoBehaviour
         }
     }
 
-    private MapData GenerateMapData(Vector2 center)
+    private MapData GenerateMapData(Vector2 center, bool isCentreChunk)
     {
-        float[,] noiseMap = Noise.GenerateNoiseMap(mapChunkSize, mapChunkSize, seed, noiseScale, octaves, persistence, lacunarity, center + offset, normalizeMode);
+        float[,] noiseMap = 
+            Noise.GenerateNoiseMap(mapChunkSize, mapChunkSize, seed, noiseScale, octaves, persistence, lacunarity, 
+                center + offset, normalizeMode, flatCenter, innerRadius, outerRadius, useFlatCenter, flatHeight, isCentreChunk);
 
         Color[] colourMap = new Color[mapChunkSize * mapChunkSize];
         for (int y = 0; y < mapChunkSize; y++) 

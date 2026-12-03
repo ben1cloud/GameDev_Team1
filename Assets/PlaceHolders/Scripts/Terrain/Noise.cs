@@ -8,7 +8,8 @@ public static class Noise
     public enum NormalizeMode { Local, Global };
 
     public static float[,] GenerateNoiseMap(int mapWidth, int mapHeight, int seed,
-     float scale, int octaves, float persistence, float lacunarity, Vector2 offset, NormalizeMode normalizeMode)
+     float scale, int octaves, float persistence, float lacunarity, Vector2 offset, NormalizeMode normalizeMode,
+     Vector2 flatCenter, float innerRadius, float outerRadius, bool useFlatCenter, float flatHeight, bool isCentreChunk)
     {
         float[,] noiseMap = new float[mapWidth, mapHeight];
         if (seed == 0) seed = UnityEngine.Random.Range(0, int.MaxValue - 1);
@@ -78,6 +79,24 @@ public static class Noise
                 }
             }
         }
+        if (useFlatCenter && isCentreChunk)
+        {
+            for (int y = 0; y < mapHeight; y++)
+            {
+                for (int x = 0; x < mapWidth; x++)
+                {
+                    float px = x - halfWidth;
+                    float py = y - halfHeight;
+
+                    float dist = Vector2.Distance(new Vector2(px, py), flatCenter);
+                    float t = Mathf.InverseLerp(innerRadius, outerRadius, dist);
+                    t = t * t * (3f - 2f * t); // smoothstep
+
+                    noiseMap[x, y] = Mathf.Lerp(flatHeight, noiseMap[x, y], t);
+                }
+            }
+        }
+
         return noiseMap;
     }
 }
