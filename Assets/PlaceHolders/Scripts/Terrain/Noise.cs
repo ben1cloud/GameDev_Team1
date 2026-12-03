@@ -79,6 +79,7 @@ public static class Noise
                 }
             }
         }
+        
         if (useFlatCenter && isCentreChunk)
         {
             for (int y = 0; y < mapHeight; y++)
@@ -90,7 +91,7 @@ public static class Noise
 
                     float dist = Vector2.Distance(new Vector2(px, py), flatCenter);
                     float t = Mathf.InverseLerp(innerRadius, outerRadius, dist);
-                    t = t * t * (3f - 2f * t); // smoothstep
+                    t = t * t * (3f - 2f * t);
 
                     noiseMap[x, y] = Mathf.Lerp(flatHeight, noiseMap[x, y], t);
                 }

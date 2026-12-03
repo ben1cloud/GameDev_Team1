@@ -105,13 +105,10 @@ public class MapGenerator : MonoBehaviour
 
     void Update()
     {
-        if (mapDataThreadInfoQueue.Count > 0)
+        while (mapDataThreadInfoQueue.Count > 0)
         {
-            for (int i = 0; i < mapDataThreadInfoQueue.Count; i++)
-            {
-                var threadInfo = mapDataThreadInfoQueue.Dequeue();
-                threadInfo.callback(threadInfo.parameter);
-            }
+            var threadInfo = mapDataThreadInfoQueue.Dequeue();
+            threadInfo.callback(threadInfo.parameter);
         }
 
         if (meshDataThreadInfoQueue.Count > 0)
