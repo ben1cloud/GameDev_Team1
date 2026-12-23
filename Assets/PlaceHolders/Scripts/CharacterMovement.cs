@@ -12,6 +12,8 @@ public class CharacterMovement : MonoBehaviour
     [SerializeField] private float _turnSpeed = 10f;
     [SerializeField] private bool _controlRotation = true;
     public float BackwardModifier = 0;
+    private bool _runButtonHeld;
+    private bool _canSprintFromHold;
 
     [Header("Stair")]
     [SerializeField] private float _stairHeight;
@@ -32,6 +34,8 @@ public class CharacterMovement : MonoBehaviour
     [SerializeField] private float _jumpHeight = 2.25f;
     [SerializeField] private float _airControl = 0.1f;
     [SerializeField] private bool _airTurning = true;
+    [SerializeField] private int _maxJumpStage = 2;
+    private int _jumpStage = 0;
 
     [Header("Grounding")]
     [SerializeField] private float _groundCheckOffset = 0.1f;
@@ -48,18 +52,35 @@ public class CharacterMovement : MonoBehaviour
     [SerializeField] private Vector3 _wallCheck;
     [SerializeField] private float _slipSpeed = 8f;
 
+    // think about preserving horizontal acceleartion while dashing
     [Header("Dash")]
     [SerializeField] private float _dashForce = 1f;
     [SerializeField] private float _dashTime = 0.5f;
     [SerializeField] private float _dashSmoothShift = 0.6f;
     [SerializeField] private float _dashDodgingInputMod = 0.2f;
     private float _dashTimer = 0f;
+    private float _invulnerabilityTimer = 0f;
+    private Vector3 _dashDirection;
+    public bool IsDashing => _dashTimer > 0f;
+    public bool IsInvulnerable => _invulnerabilityTimer > 0f;
 
+    [Header("Stamina")]
+    [SerializeField] private float _maxStamina = 100f;
+    [SerializeField] private float _runDrain = 15f;
+    [SerializeField] private float _dashCost = 20f;
+    [SerializeField] private float _staminaRegen = 25f;
+    [SerializeField] private float _regenDelay = 1f;
+    private float _currentStamina;
+    private float _regenTimer;
+    public float StaminaPercentage => _currentStamina / _maxStamina;
+
+    /*
     [Header("Dodge")]
     [SerializeField] private float _dodgeForce = 100f;
     [SerializeField] private float _dodgeTime = 20f;
     [SerializeField] private float _realDashOffset = 7f;
     private float _dodgeTimer = 0f;
+    */
 
     [Header("Navigation")]
 
@@ -107,6 +128,8 @@ public class CharacterMovement : MonoBehaviour
         _navMeshAgent = GetComponent<NavMeshAgent>();
         _navMeshAgent.updatePosition = false;
         _navMeshAgent.updateRotation = false;
+
+        _currentStamina = _maxStamina;
     }
 
     private void OnDrawGizmos()
@@ -131,9 +154,31 @@ public class CharacterMovement : MonoBehaviour
         LocalMoveInput = transform.InverseTransformDirection(MoveInput);
     }
 
+    // replaced toggle run 
+    /*
     public void ToggleRun()
     {
         _isRun = !_isRun;
+    }
+    */
+
+    public void PressDashRun()
+    {
+        if (_runButtonHeld) return;
+
+        _runButtonHeld = true;
+        _isRun = false;
+        Dash();
+
+        // Only allow sprinting after a successful dash.
+        _canSprintFromHold = IsDashing;
+    }
+
+    public void ReleaseDashRun()
+    {
+        _runButtonHeld = false;
+        _canSprintFromHold = false;
+        _isRun = false;
     }
 
     public virtual void SetLookDirection(Vector3 direction)
@@ -145,20 +190,37 @@ public class CharacterMovement : MonoBehaviour
 
     public void Jump()
     {
-        if (!CanMove || !IsFudgeGrounded) return;
+        if (!CanMove || _jumpStage >= _maxJumpStage) return;
+        if (_jumpStage == 0 && !IsFudgeGrounded) return;
 
         float jumpVelocity = Mathf.Sqrt(2f * -_gravity * _jumpHeight);
         Velocity = new Vector3(Velocity.x, jumpVelocity, Velocity.z);
+        _jumpStage++;
     }
 
     public void Dash()
-    {
-        _dashTimer += _dashTime;
+    {   
+        if(currentStamina < _dashCost) return;
+        if (_dashTimer > 0f || _dashTime <= 0f) return;
+
+        if (MoveInput.magnitude > 0.1f)
+        {
+            //dash in direction of movement input
+            _dashDirection = MoveInput.normalized;
+        }
+        else
+        {
+            // if no input dash in the look direction
+            _dashDirection = LookDirection.sqrMagnitude > 0.01f ? LookDirection.normalized : transform.forward;
+        }
+        _dashTimer = _dashTime;
+        _invulnerabilityTimer = _dashTime;
+        _currentStamina -= _dashCost;
     }
 
     public void DodgeBack()
     {
-        _dodgeTimer += _dodgeTime;
+        Dash();
     }
 
     public bool CheckSlopeStep(Vector3 targetFacing)
@@ -240,6 +302,39 @@ public class CharacterMovement : MonoBehaviour
 
     public virtual void FixedUpdate()
     {
+        // Determine whether the player is running
+        _isRun = !IsDashing && _runButtonHeld && _canSprintFromHold && HasMoveInput
+            && _currentStamina > 0f;
+
+        // Consume stamina if running
+        if (_isRun)
+        {
+            _currentStamina -= _runDrain * Time.fixedDeltaTime;
+            _currentStamina = Mathf.Max(0f, _currentStamina);
+
+            _regenTimer = _regenDelay;
+
+            // Stop sprinting when stamina runs out.
+            if (_currentStamina <= 0f)
+            {
+                _isRun = false;
+                _canSprintFromHold = false;
+            }
+        }
+        else if (!IsDashing)
+        {
+            // Regenerate stamina after the delay.
+            if (_regenTimer > 0f)
+            {
+                _regenTimer = Mathf.Max(0f, _regenTimer - Time.fixedDeltaTime);
+            }
+            else
+            {
+                _currentStamina += _staminaRegen * Time.fixedDeltaTime;
+                _currentStamina = Mathf.Min(_currentStamina, _maxStamina);
+            }
+        }
+        
         //No stairs yet
         //if(!OnStair) 
         //IsStepping = stepClimb();
@@ -256,18 +351,38 @@ public class CharacterMovement : MonoBehaviour
         if (!IsGrounded && !HasMoveInput) acceleration = Vector3.zero;
         // add gravity
         acceleration += GroundNormal * _gravity;
-        _rigidbody.AddForce(acceleration);
-
-        if (_dashTimer > 0)
+        if (IsDashing)
         {
-            float forceModifier = Mathf.Sin(_dashTimer * Mathf.PI * _dashSmoothShift / _dashTime);
-            _rigidbody.AddForce(transform.forward * _dashForce * (forceModifier + 0.5f));
-            _dashTimer--;
-            //acceleration *= _dashDodgingInputMod;
-            //mix lookdirection with forward transform
-            LookDirection = LookDirection * 0.1f + transform.forward * 0.9f;
+            float progress = 1f - (_dashTimer / _dashTime);
+            float forceModifier = Mathf.Sin(progress * Mathf.PI) + 0.5f;
+
+            Vector3 gravity = GroundNormal * _gravity;
+            _rigidbody.AddForce(new Vector3(0f, gravity.y, 0f));
+
+            _rigidbody.AddForce(
+                _dashDirection * _dashForce * forceModifier,
+                ForceMode.Force
+            );
+
+            _dashTimer = Mathf.Max(
+                0f,
+                _dashTimer - Time.fixedDeltaTime
+            );
+        }
+        else
+        {
+            _rigidbody.AddForce(acceleration);
         }
 
+        if (_invulnerabilityTimer > 0f)
+        {
+            _invulnerabilityTimer = Mathf.Max(0f, _invulnerabilityTimer - Time.fixedDeltaTime);
+        }
+
+        //reset double jump
+        if (IsGrounded && Velocity.y <= 0f) _jumpStage = 0;
+
+        /*
         if (_dodgeTimer > 0)
         {
             LookDirection = LookDirection * 0.05f + transform.forward * 0.95f;
@@ -280,7 +395,7 @@ public class CharacterMovement : MonoBehaviour
             //acceleration *= _dashDodgingInputMod;
             //mix lookdirection with forward transform
         }
-
+        */
 
         // rotates character towards movement direction
         if (_controlRotation && (IsGrounded || _airTurning))

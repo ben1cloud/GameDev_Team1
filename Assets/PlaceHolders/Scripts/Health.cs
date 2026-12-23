@@ -13,6 +13,9 @@ public class Health : MonoBehaviour
     public void takeDamage(int damage)
     {
         if (currentHealth <= 0) return;
+        // handle invulnerability of player's dash, may need different invulnerability for enemies
+        CharacterMovement movement = GetComponent<CharacterMovement>();
+        if (movement != null && movement.IsInvulnerable) return;
 
         currentHealth-=damage;
         if(currentHealth<=0){
@@ -24,7 +27,10 @@ public class Health : MonoBehaviour
     {
         Debug.Log(gameObject.name + " has died!");
         Destroy(gameObject);
-    }
 
+        if(gameObject.tag == "Player"){
+            //treat player death differently
+        }
+    }
 
 }
