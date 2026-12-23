@@ -1148,6 +1148,54 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3686434812673778059, guid: d46d312c75d23fb49bc415be1e6d6ff4, type: 3}
   m_PrefabInstance: {fileID: 720866002}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &748457499
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 748457500}
+  - component: {fileID: 748457501}
+  m_Layer: 5
+  m_Name: InventoryManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &748457500
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 748457499}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1788058340}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &748457501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 748457499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f80e77aab512f24aa3cb5ad4f9a7fd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryManager
 --- !u!1001 &870181627
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2018,6 +2066,10 @@ PrefabInstance:
       propertyPath: m_ChildAlignment
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2275565600082723933, guid: 394d0be9cc407ed468f2e7f43ec6acd8, type: 3}
+      propertyPath: itemName
+      value: Sword
+      objectReference: {fileID: 0}
     - target: {fileID: 4203078651334800224, guid: 394d0be9cc407ed468f2e7f43ec6acd8, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -2100,7 +2152,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8554828950693242102, guid: 394d0be9cc407ed468f2e7f43ec6acd8, type: 3}
       propertyPath: m_Name
-      value: InventoryItem
+      value: Sword
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 1356570390353139640, guid: 394d0be9cc407ed468f2e7f43ec6acd8, type: 3}
@@ -2205,6 +2257,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 167254928}
+  - {fileID: 748457500}
   - {fileID: 1530164383}
   - {fileID: 1502957768}
   m_Father: {fileID: 0}
@@ -3193,6 +3246,10 @@ PrefabInstance:
     - target: {fileID: 1356570390353139640, guid: 394d0be9cc407ed468f2e7f43ec6acd8, type: 3}
       propertyPath: m_ChildAlignment
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2275565600082723933, guid: 394d0be9cc407ed468f2e7f43ec6acd8, type: 3}
+      propertyPath: itemName
+      value: Apple
       objectReference: {fileID: 0}
     - target: {fileID: 4203078651334800224, guid: 394d0be9cc407ed468f2e7f43ec6acd8, type: 3}
       propertyPath: m_Pivot.x
